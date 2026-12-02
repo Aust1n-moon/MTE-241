@@ -35,13 +35,12 @@ uint32_t StackPoolEnd;
 
 uint32_t* allocateStack(void)
 {
-    uint32_t StackTop = LastStackTop - STACK_SIZE;
-
-    if (StackTop - STACK_SIZE < StackPoolEnd)
+    if (LastStackTop - 2 * STACK_SIZE < StackPoolEnd)
     {
         return NULL;
     }
 
+    uint32_t StackTop = LastStackTop - STACK_SIZE;
     LastStackTop = StackTop;
     return (uint32_t*) StackTop;
 }
