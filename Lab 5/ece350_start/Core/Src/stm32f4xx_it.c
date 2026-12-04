@@ -22,6 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "kernel.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -41,6 +42,8 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
+extern thread threadArray[MAX_THREADS];
+extern uint32_t currentThread;
 
 /* USER CODE END PV */
 
@@ -187,6 +190,21 @@ void SysTick_Handler(void)
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();
   /* USER CODE BEGIN SysTick_IRQn 1 */
+  // SysTick runs from HAL_Init, but PSP and the threads are valid only after osKernelStart
+  if (!kernelRunning)
+  {
+    return;
+  }
+  if (threadArray[currentThread].time_remaining > 0)
+  {
+    threadArray[currentThread].time_remaining--;
+  }
+  if (threadArray[currentThread].time_remaining == 0)
+  {
+    threadArray[currentThread].time_remaining = threadArray[currentThread].timeslice;
+    SCB->ICSR |= 1<<28; //Pend an interrupt to do the context switch
+    __asm("isb");
+  }
 
   /* USER CODE END SysTick_IRQn 1 */
 }

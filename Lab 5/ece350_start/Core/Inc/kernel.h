@@ -15,9 +15,14 @@ uint32_t* allocateStack(void);
 typedef struct k_thread{
     uint32_t* sp;
     void (*thread_function)(void*);
+    uint32_t timeslice;
+    uint32_t time_remaining;
 }thread;
 
-int osCreateThread(void (*thread_fp)(void*));
+extern int kernelRunning;
+
+int osCreateThread(void (*thread_fp)(void*), void* args);
+int osCreateThreadWithDeadline(void (*thread_fp)(void*), void* args, uint32_t deadline);
 void osKernelInitialize(void);
 void osKernelStart(void);
 void osYield(void);

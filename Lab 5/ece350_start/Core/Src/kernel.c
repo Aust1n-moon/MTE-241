@@ -5,7 +5,8 @@
 
 thread threadArray[MAX_THREADS];
 int numThreadsRunning = 0;   
-int currentThread = 0;
+uint32_t currentThread = 0;
+int kernelRunning = 0;
 
 void osSched(void)
 {
@@ -32,10 +33,12 @@ void SVC_Handler_Main( unsigned int *svc_args)
 		printf("Success!\r\n");
 		break;
 	case 3:
+        kernelRunning = 1;
         __set_PSP((uint32_t)threadArray[currentThread].sp);
         runFirstThread();
 		break;
 	case YIELD:
+		threadArray[currentThread].time_remaining = threadArray[currentThread].timeslice;
 		//Pend an interrupt to do the context switch
 		SCB->ICSR |=1<<28;
 		__asm("isb");
@@ -61,7 +64,12 @@ uint32_t* allocateStack(void)
     return (uint32_t*) StackTop;
 }
 
-int osCreateThread(void (*thread_fp)(void*))
+int osCreateThread(void (*thread_fp)(void*), void* args)
+{
+	return osCreateThreadWithDeadline(thread_fp, args, 5);
+}
+
+int osCreateThreadWithDeadline(void (*thread_fp)(void*), void* args, uint32_t deadline)
 {
 	uint32_t* newstack = allocateStack();
 
@@ -73,13 +81,22 @@ int osCreateThread(void (*thread_fp)(void*))
 	*(--newstack) = 1 << 24;
 	*(--newstack) = (uint32_t)thread_fp;
 
-	for (int i = 0; i<14; i++)
+	// LR, R12, R3, R2, R1
+	for (int i = 0; i<5; i++)
+	{
+    	*(--newstack) = 0xA;
+	}
+	*(--newstack) = (uint32_t)args; // R0
+	// R11-R4
+	for (int i = 0; i<8; i++)
 	{
     	*(--newstack) = 0xA;
 	}
 
 	threadArray[numThreadsRunning].sp = newstack;
 	threadArray[numThreadsRunning].thread_function = thread_fp;
+	threadArray[numThreadsRunning].timeslice = deadline;
+	threadArray[numThreadsRunning].time_remaining = deadline;
 	numThreadsRunning++;
 	return 1;
 }
