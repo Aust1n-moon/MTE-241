@@ -107,7 +107,7 @@ int main(void)
 
   osKernelInitialize();
   osCreateThread(print_and_yield, &printer_args);
-  osCreateThreadWithDeadline(count_forever, NULL, 10);
+  osCreateThreadWithDeadline(count_forever, NULL, 10); //10ms time slice
   osKernelStart();
   
 
