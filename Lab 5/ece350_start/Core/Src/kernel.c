@@ -5,12 +5,11 @@
 
 thread threadArray[MAX_THREADS];
 int numThreadsRunning = 0;   
-uint32_t currentThread = 0;
+int currentThread = 0;
 int kernelRunning = 0;
 
 void osSched(void)
 {
-	// PendSV pushed R4-R11 below PSP through R0 but didn't update PSP, so the frame starts 8 words lower
 	threadArray[currentThread].sp = (uint32_t*)(__get_PSP() - 8*4);
 	currentThread = (currentThread+1)%numThreadsRunning;
 	__set_PSP((uint32_t)threadArray[currentThread].sp);
@@ -81,13 +80,11 @@ int osCreateThreadWithDeadline(void (*thread_fp)(void*), void* args, uint32_t de
 	*(--newstack) = 1 << 24;
 	*(--newstack) = (uint32_t)thread_fp;
 
-	// LR, R12, R3, R2, R1
 	for (int i = 0; i<5; i++)
 	{
     	*(--newstack) = 0xA;
 	}
-	*(--newstack) = (uint32_t)args; // R0
-	// R11-R4
+	*(--newstack) = (uint32_t)args;
 	for (int i = 0; i<8; i++)
 	{
     	*(--newstack) = 0xA;

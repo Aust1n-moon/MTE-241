@@ -36,10 +36,9 @@ typedef struct {
   uint32_t b;
 } st_args;
 
-st_args printer_args = {0xBA5EBA11, 241}; // global so it outlives main's stack frame
+st_args printer_args = {0xBA5EBA11, 241};
 volatile uint32_t counter = 0;
 
-// Never yields, so the OS pre-empts it when its time-slice ends
 void count_forever(void* args)
 {
   while (1)
@@ -48,11 +47,10 @@ void count_forever(void* args)
   }
 }
 
-// Only this thread calls printf, so the output does not interleave
 void print_and_yield(void* args)
 {
   st_args values = *(st_args*)args;
-  while (1)
+  while(1)
   {
     printf("a = 0x%lx, b = %lu, counter = %lu\r\n", values.a, values.b, counter);
     osYield();
@@ -109,7 +107,7 @@ int main(void)
 
   osKernelInitialize();
   osCreateThread(print_and_yield, &printer_args);
-  osCreateThreadWithDeadline(count_forever, NULL, 10); // time-slice is in milliseconds
+  osCreateThreadWithDeadline(count_forever, NULL, 10);
   osKernelStart();
   
 

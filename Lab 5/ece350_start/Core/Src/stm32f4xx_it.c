@@ -43,7 +43,7 @@
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
 extern thread threadArray[MAX_THREADS];
-extern uint32_t currentThread;
+extern int currentThread;
 
 /* USER CODE END PV */
 
@@ -190,7 +190,6 @@ void SysTick_Handler(void)
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();
   /* USER CODE BEGIN SysTick_IRQn 1 */
-  // SysTick runs from HAL_Init, but PSP and the threads are valid only after osKernelStart
   if (!kernelRunning)
   {
     return;
