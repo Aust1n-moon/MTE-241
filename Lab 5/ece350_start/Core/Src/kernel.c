@@ -10,6 +10,7 @@ int kernelRunning = 0;
 
 void osSched(void)
 {
+	// PendSV pushed R4-R11 below PSP through R0 but didn't update PSP, so the frame starts 8 words lower
 	threadArray[currentThread].sp = (uint32_t*)(__get_PSP() - 8*4);
 	currentThread = (currentThread+1)%numThreadsRunning;
 	__set_PSP((uint32_t)threadArray[currentThread].sp);
